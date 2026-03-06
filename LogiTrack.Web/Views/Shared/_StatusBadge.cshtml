@@ -1,0 +1,22 @@
+@model string
+@{
+    var (bg, text) = Model switch {
+        "Draft"               => ("bg-slate-100",   "text-slate-600"),
+        "InTransit"           => ("bg-blue-100",    "text-blue-700"),
+        "ArrivedAtPort"       => ("bg-cyan-100",    "text-cyan-700"),
+        "CustomsClearance"    => ("bg-amber-100",   "text-amber-700"),
+        "WarehouseReceived"   => ("bg-orange-100",  "text-orange-700"),
+        "ConfirmedByReceiver" => ("bg-purple-100",  "text-purple-700"),
+        "Dispatched"          => ("bg-blue-100",    "text-blue-700"),
+        "Delivered"           => ("bg-emerald-100", "text-emerald-700"),
+        "Completed"           => ("bg-green-100",   "text-green-700"),
+        _                     => ("bg-slate-100",   "text-slate-600"),
+    };
+    var label = Model
+        .Replace("InTransit", "In Transit")
+        .Replace("ArrivedAtPort", "Arrived at Port")
+        .Replace("CustomsClearance", "Customs Clearance")
+        .Replace("WarehouseReceived", "Warehouse Received")
+        .Replace("ConfirmedByReceiver", "Confirmed by Receiver");
+}
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium @bg @text">@label</span>

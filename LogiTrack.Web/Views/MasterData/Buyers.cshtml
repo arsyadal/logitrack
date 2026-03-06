@@ -1,0 +1,51 @@
+@model IEnumerable<LogiTrack.Domain.Entities.Buyer>
+@{
+    ViewData["Title"] = "Buyers";
+}
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+            <h2 class="font-semibold text-slate-800">Buyers</h2>
+            <p class="text-xs text-slate-400 mt-0.5">@Model.Count() buyer terdaftar</p>
+        </div>
+    </div>
+    <table id="buyerTable" class="w-full">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>Email</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td class="font-semibold text-slate-800">@b.Name</td>
+                    <td class="text-slate-600 text-sm">@(b.City ?? "—")</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">@b.Country</span>
+                    </td>
+                    <td class="text-slate-500 text-sm">@(b.Email ?? "—")</td>
+                    <td>
+                        @if (b.IsActive)
+                        {
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-700">Active</span>
+                        }
+                        else
+                        {
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">Inactive</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>$(document).ready(function(){ $('#buyerTable').DataTable({ pageLength: 25 }); });</script>
+}

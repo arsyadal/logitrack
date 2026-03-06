@@ -1,0 +1,15 @@
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.csproj.AssemblyReference.cache
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.GeneratedMSBuildEditorConfig.editorconfig
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.AssemblyInfoInputs.cache
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.AssemblyInfo.cs
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.csproj.CoreCompileInputs.cache
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/bin/Debug/net10.0/LogiTrack.Application.deps.json
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/bin/Debug/net10.0/LogiTrack.Application.dll
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/bin/Debug/net10.0/LogiTrack.Application.pdb
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/bin/Debug/net10.0/LogiTrack.Domain.dll
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/bin/Debug/net10.0/LogiTrack.Domain.pdb
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrac.51847042.Up2Date
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.dll
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/refint/LogiTrack.Application.dll
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/LogiTrack.Application.pdb
+/Users/macintoshhd/Documents/logitrack/LogiTrack.Application/obj/Debug/net10.0/ref/LogiTrack.Application.dll

@@ -1,0 +1,79 @@
+@model LogiTrack.Application.DTOs.ShipmentDetailDto
+@{
+    ViewData["Title"] = "Update Status";
+}
+
+<div class="max-w-lg mx-auto">
+    <a asp-action="Detail" asp-route-id="@Model.Id" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        Back to Detail
+    </a>
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="font-semibold text-slate-800">Update Status Shipment</h2>
+            <p class="text-xs text-slate-400 mt-0.5 font-mono">@Model.ShipmentNumber</p>
+        </div>
+
+        <div class="p-6">
+            <!-- Current → Next status indicator -->
+            <div class="flex items-center gap-3 mb-6">
+                @await Html.PartialAsync("_StatusBadge", Model.CurrentStatus)
+                @if (!string.IsNullOrEmpty(Model.NextStatus))
+                {
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    @await Html.PartialAsync("_StatusBadge", Model.NextStatus)
+                }
+            </div>
+
+            @if (string.IsNullOrEmpty(Model.NextStatus))
+            {
+                <div class="flex items-center gap-2 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Shipment sudah Completed.
+                </div>
+                <a asp-action="Detail" asp-route-id="@Model.Id" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors">
+                    Kembali
+                </a>
+            }
+            else
+            {
+                <!-- Document requirement warning -->
+                @if (Model.ShipmentType == "Import" && Model.NextStatus == "InTransit")
+                {
+                    <div class="flex items-start gap-2 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span><strong>Perhatian:</strong> Dokumen <strong>Invoice</strong> dan <strong>Packing List</strong> wajib sudah diupload sebelum status bisa maju ke In Transit.</span>
+                    </div>
+                }
+                @if (Model.ShipmentType == "Export" && Model.NextStatus == "Dispatched")
+                {
+                    <div class="flex items-start gap-2 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span><strong>Perhatian:</strong> Dokumen <strong>Delivery Note</strong> wajib sudah diupload sebelum shipment bisa Dispatched.</span>
+                    </div>
+                }
+
+                <form asp-action="UpdateStatus" method="post" class="space-y-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShipmentId" value="@Model.Id" />
+                    <input type="hidden" name="NewStatus" value="@Model.NextStatus" />
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Catatan <span class="text-slate-400 font-normal">(opsional)</span></label>
+                        <textarea name="Notes" rows="3" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent resize-none" placeholder="Tambah catatan untuk perubahan status ini..."></textarea>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors">
+                            Konfirmasi Update ke @Model.NextStatus.Replace("InTransit", "In Transit").Replace("ArrivedAtPort", "Arrived at Port").Replace("CustomsClearance", "Customs Clearance").Replace("WarehouseReceived", "Warehouse Received").Replace("ConfirmedByReceiver", "Confirmed by Receiver")
+                        </button>
+                        <a asp-action="Detail" asp-route-id="@Model.Id" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>

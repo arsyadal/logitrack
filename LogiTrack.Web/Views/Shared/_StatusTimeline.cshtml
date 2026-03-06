@@ -1,0 +1,56 @@
+@model LogiTrack.Application.DTOs.ShipmentDetailDto
+<div class="space-y-0">
+    @for (int i = 0; i < Model.AllStatuses.Count; i++)
+    {
+        var status = Model.AllStatuses[i];
+        var isCompleted = Model.CompletedStatuses.Contains(status);
+        var isCurrent = status == Model.CurrentStatus;
+        var isPending = !isCompleted && !isCurrent;
+        var isLast = i == Model.AllStatuses.Count - 1;
+
+        var label = status
+            .Replace("InTransit", "In Transit")
+            .Replace("ArrivedAtPort", "Arrived at Port")
+            .Replace("CustomsClearance", "Customs Clearance")
+            .Replace("WarehouseReceived", "Warehouse Received")
+            .Replace("ConfirmedByReceiver", "Confirmed by Receiver");
+
+        var log = Model.StatusLogs.FirstOrDefault(l => l.StatusTo == status);
+
+        <div class="flex gap-3 @(isLast ? "" : "pb-4")">
+            <!-- Dot + line -->
+            <div class="flex flex-col items-center">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 @(isCompleted ? "bg-emerald-100" : isCurrent ? "bg-brand-100" : "bg-slate-100")">
+                    @if (isCompleted)
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    }
+                    else if (isCurrent)
+                    {
+                        <div class="w-2.5 h-2.5 rounded-full bg-brand-500 pulse-dot"></div>
+                    }
+                    else
+                    {
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+                    }
+                </div>
+                @if (!isLast)
+                {
+                    <div class="w-0.5 flex-1 mt-1 @(isCompleted ? "bg-emerald-300" : "bg-slate-200")"></div>
+                }
+            </div>
+            <!-- Content -->
+            <div class="pt-1.5 pb-1 min-w-0">
+                <p class="text-sm font-medium @(isCompleted ? "text-emerald-700" : isCurrent ? "text-brand-700" : "text-slate-400")">@label</p>
+                @if (log != null)
+                {
+                    <p class="text-xs text-slate-400 mt-0.5">@log.ChangedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm") · @log.ChangedBy</p>
+                    @if (!string.IsNullOrEmpty(log.Notes))
+                    {
+                        <p class="text-xs text-slate-400 italic mt-0.5">@log.Notes</p>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>

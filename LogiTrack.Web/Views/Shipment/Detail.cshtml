@@ -1,0 +1,367 @@
+@model LogiTrack.Application.DTOs.ShipmentDetailDto
+@{
+    ViewData["Title"] = Model.ShipmentNumber;
+    bool isImport = Model.ShipmentType == "Import";
+    bool isOverdue = Model.ETA.HasValue && Model.ETA.Value < DateTime.UtcNow && Model.CurrentStatus != "Completed";
+}
+
+<!-- Page header -->
+<div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-3">
+        <a asp-action="Index" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-sm font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">@Model.ShipmentNumber</span>
+                @if (isImport)
+                {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/></svg>
+                        Import
+                    </span>
+                }
+                else
+                {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-violet-100 text-violet-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="m6 9 6-6 6 6"/></svg>
+                        Export
+                    </span>
+                }
+                <span id="currentStatusBadge">@await Html.PartialAsync("_StatusBadge", Model.CurrentStatus)</span>
+            </div>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        @if (Model.CanDelete)
+        {
+            <form asp-action="Delete" method="post" class="inline" onsubmit="return confirm('Hapus shipment ini?')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-sm font-medium transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Delete
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+    <!-- Left: Info + Tabs -->
+    <div class="lg:col-span-2 space-y-5">
+
+        <!-- Info card -->
+        <div class="bg-white rounded-xl border border-slate-200">
+            <div class="px-5 py-3.5 border-b border-slate-100">
+                <h3 class="text-sm font-semibold text-slate-700">Informasi Shipment</h3>
+            </div>
+            <div class="p-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">@(isImport ? "Supplier" : "Buyer")</p>
+                    <p class="text-sm font-semibold text-slate-800">@(isImport ? Model.SupplierName : Model.BuyerName)</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">Origin</p>
+                    <p class="text-sm font-medium text-slate-700">@Model.OriginCountry</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">Destination</p>
+                    <p class="text-sm font-medium text-slate-700">@Model.DestinationCountry</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">ETD</p>
+                    <p class="text-sm text-slate-700">@(Model.ETD?.ToString("dd MMM yyyy") ?? "—")</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">ETA</p>
+                    <p class="text-sm @(isOverdue ? "text-red-600 font-medium" : "text-slate-700")">@(Model.ETA?.ToString("dd MMM yyyy") ?? "—")</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">Actual Arrival</p>
+                    <p class="text-sm text-slate-700">@(Model.ActualArrival?.ToString("dd MMM yyyy") ?? "—")</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">Total Weight</p>
+                    <p class="text-sm font-semibold text-slate-800">@Model.TotalWeight.ToString("N1") kg</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-0.5">Total Value</p>
+                    <p class="text-sm font-semibold text-slate-800">@Model.Currency @Model.TotalValue.ToString("N0")</p>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="col-span-2 sm:col-span-3">
+                        <p class="text-xs text-slate-400 mb-0.5">Notes</p>
+                        <p class="text-sm text-slate-600">@Model.Notes</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Tabs: Items / Documents / History -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden" x-data="{ tab: 'items' }">
+            <!-- Tab bar -->
+            <div class="flex border-b border-slate-100">
+                <button @@click="tab='items'" :class="tab==='items' ? 'border-brand-500 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
+                        class="flex items-center gap-1.5 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                    Items
+                    <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">@Model.Items.Count</span>
+                </button>
+                <button @@click="tab='docs'" :class="tab==='docs' ? 'border-brand-500 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
+                        class="flex items-center gap-1.5 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Documents
+                    <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">@Model.Documents.Count</span>
+                </button>
+                <button @@click="tab='history'" :class="tab==='history' ? 'border-brand-500 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
+                        class="flex items-center gap-1.5 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    History
+                </button>
+            </div>
+
+            <!-- Tab: Items -->
+            <div x-show="tab==='items'" class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-700">Part Items</p>
+                    <button onclick="document.getElementById('addItemModal').classList.add('active')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        Add Item
+                    </button>
+                </div>
+                @if (Model.Items.Any())
+                {
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left">
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Part No.</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Part Name</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide text-right">Qty</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide text-right">Unit Price</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="py-2.5 font-mono text-xs text-slate-700">@item.PartNumber</td>
+                                    <td class="py-2.5 text-sm text-slate-700">@item.PartName</td>
+                                    <td class="py-2.5 text-sm text-slate-600 text-right">@item.Quantity</td>
+                                    <td class="py-2.5 text-sm text-slate-600 text-right">@item.Currency @item.UnitPrice.ToString("N2")</td>
+                                    <td class="py-2.5 text-sm font-medium text-slate-800 text-right">@item.Currency @item.TotalPrice.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-8 text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                        Belum ada item. Tambahkan parts ke shipment ini.
+                    </div>
+                }
+            </div>
+
+            <!-- Tab: Documents -->
+            <div x-show="tab==='docs'" class="p-5" style="display:none">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-sm font-medium text-slate-700">Documents</p>
+                    <a asp-controller="Document" asp-action="Upload" asp-route-shipmentId="@Model.Id"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Upload
+                    </a>
+                </div>
+                @if (Model.Documents.Any())
+                {
+                    <div class="space-y-2" id="documentsList">
+                        @foreach (var doc in Model.Documents)
+                        {
+                            <div class="flex items-center justify-between p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-slate-700 truncate">@doc.DocumentTypeName</p>
+                                        <p class="text-xs text-slate-400 truncate">@doc.FileName · @((doc.FileSize / 1024.0).ToString("N0")) KB · @doc.UploadedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0 ml-3">
+                                    <a asp-controller="Document" asp-action="Download" asp-route-documentId="@doc.Id"
+                                       class="w-7 h-7 rounded flex items-center justify-center text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    </a>
+                                    <form asp-controller="Document" asp-action="Delete" method="post" class="inline" onsubmit="return confirm('Hapus dokumen ini?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="documentId" value="@doc.Id" />
+                                        <input type="hidden" name="shipmentId" value="@Model.Id" />
+                                        <button type="submit" class="w-7 h-7 rounded flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-8 text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Belum ada dokumen yang diupload.
+                    </div>
+                }
+            </div>
+
+            <!-- Tab: History -->
+            <div x-show="tab==='history'" class="p-5" style="display:none">
+                @if (Model.StatusLogs.Any())
+                {
+                    <table id="historyTable" class="w-full">
+                        <thead>
+                            <tr class="text-left">
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Dari</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ke</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Waktu</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Oleh</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statusHistoryBody" class="divide-y divide-slate-100">
+                            @foreach (var log in Model.StatusLogs)
+                            {
+                                <tr>
+                                    <td class="py-2.5">@await Html.PartialAsync("_StatusBadge", log.StatusFrom ?? "Draft")</td>
+                                    <td class="py-2.5">@await Html.PartialAsync("_StatusBadge", log.StatusTo)</td>
+                                    <td class="py-2.5 text-xs text-slate-500">@log.ChangedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                    <td class="py-2.5 text-xs text-slate-500">@log.ChangedBy</td>
+                                    <td class="py-2.5 text-xs text-slate-400 italic">@log.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-8 text-slate-400 text-sm">Belum ada riwayat status.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Timeline + Actions -->
+    <div class="space-y-4">
+
+        <!-- Timeline card -->
+        <div class="bg-white rounded-xl border border-slate-200">
+            <div class="px-5 py-3.5 border-b border-slate-100">
+                <h3 class="text-sm font-semibold text-slate-700">Status Timeline</h3>
+            </div>
+            <div class="p-5" id="timelineContainer">
+                @await Html.PartialAsync("_StatusTimeline", Model)
+            </div>
+            <div class="px-5 pb-5">
+                @if (!string.IsNullOrEmpty(Model.NextStatus))
+                {
+                    <a asp-action="UpdateStatus" asp-route-id="@Model.Id"
+                       class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors">
+                        Update Status
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                }
+                else
+                {
+                    <div class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Shipment Completed
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Quick Actions</p>
+            <a asp-controller="Document" asp-action="Upload" asp-route-shipmentId="@Model.Id"
+               class="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload Document
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Add Item Modal -->
+<div id="addItemModal" class="modal">
+    <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40" onclick="document.getElementById('addItemModal').classList.remove('active')"></div>
+    <div class="relative bg-white rounded-xl shadow-xl w-full max-w-md mx-4 z-50">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <h3 class="font-semibold text-slate-800">Add Part Item</h3>
+            <button onclick="document.getElementById('addItemModal').classList.remove('active')"
+                    class="w-7 h-7 rounded flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <form asp-controller="Shipment" asp-action="AddItem" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ShipmentId" value="@Model.Id" />
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Part Number <span class="text-red-500">*</span></label>
+                        <input name="PartNumber" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent" required />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Part Name <span class="text-red-500">*</span></label>
+                        <input name="PartName" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent" required />
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Qty</label>
+                        <input name="Quantity" type="number" min="1" value="1" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent" required />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Weight (kg)</label>
+                        <input name="UnitWeight" type="number" step="0.001" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Unit Price</label>
+                        <input name="UnitPrice" type="number" step="0.01" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Currency</label>
+                    <select name="Currency" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent bg-white">
+                        <option value="USD">USD</option>
+                        <option value="JPY">JPY</option>
+                        <option value="IDR">IDR</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 px-5 py-4 border-t border-slate-100">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
+                    Add Item
+                </button>
+                <button type="button" onclick="document.getElementById('addItemModal').classList.remove('active')"
+                        class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    window._shipmentNumber = '@Model.ShipmentNumber';
+    window._shipmentId = @Model.Id;
+</script>
+}

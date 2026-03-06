@@ -1,0 +1,60 @@
+@model IEnumerable<LogiTrack.Domain.Entities.Part>
+@{
+    ViewData["Title"] = "Parts";
+}
+
+<div class="flex items-center justify-between mb-6">
+    <div></div>
+    <a asp-action="Create"
+       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        Add Part
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <table id="partsTable" class="w-full">
+        <thead>
+            <tr>
+                <th>Part Number</th>
+                <th>Part Name</th>
+                <th>Category</th>
+                <th>Unit Weight</th>
+                <th>Std. Price</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><span class="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">@p.PartNumber</span></td>
+                    <td class="font-medium text-slate-800">@p.PartName</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(p.Category))
+                        {
+                            <span class="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">@p.Category</span>
+                        }
+                        else { <span class="text-slate-300">—</span> }
+                    </td>
+                    <td class="text-slate-500 text-sm">@p.UnitWeight.ToString("N2") kg</td>
+                    <td class="text-slate-500 text-sm">USD @p.StandardPrice.ToString("N2")</td>
+                    <td>
+                        @if (p.IsActive)
+                        {
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-700">Active</span>
+                        }
+                        else
+                        {
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">Inactive</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>$(document).ready(function(){ $('#partsTable').DataTable({ pageLength: 25 }); });</script>
+}
